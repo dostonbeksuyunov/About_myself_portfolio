@@ -75,6 +75,11 @@
       <div class="lang-switch lang-switch-desktop" role="group" aria-label="Language">
         {% for code, url in lang_urls.items %}<a href="{{ url }}" hreflang="{{ code }}" lang="{{ code }}" {% if current_lang == code %}class="active" aria-current="true"{% endif %}>{{ code|upper }}</a>{% endfor %}
       </div>
+      <button type="button" class="snow-toggle" id="snow-toggle" aria-pressed="true" hidden
+              data-label-off="{{ t.snow_off }}" data-label-on="{{ t.snow_on }}"
+              aria-label="{{ t.snow_off }}" title="{{ t.snow_off }}">
+        <svg class="icon" aria-hidden="true"><use href="#i-snow"/></svg>
+      </button>
       <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false"
               data-label-to-dark="{{ t.theme_to_dark }}" data-label-to-light="{{ t.theme_to_light }}"
               aria-label="{{ t.theme_to_dark }}" title="{{ t.theme_to_dark }}">
@@ -142,6 +147,7 @@
   </div>
 </footer>
 
+<canvas id="snow" class="snow" aria-hidden="true"></canvas>
 <script src="{% static 'core/js/script.js' %}" defer></script>
 </body>
 </html>

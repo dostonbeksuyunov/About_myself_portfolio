@@ -1,6 +1,7 @@
 /* ===== Tokenlar: ikki mavzu (kunduzgi / tungi) ===== */
 :root,
 :root[data-theme="light"] {
+  --snow: 104, 142, 222;
   --bg: #fafaf7;
   --bg-elev: #ffffff;
   --surface: #f2f2ec;
@@ -39,6 +40,7 @@
   --mute-bg: #1d2638;
   --mute-fg: #a6b1c6;
   --img-filter: brightness(0.92);
+  --snow: 255, 255, 255;
   color-scheme: dark;
 }
 
@@ -51,6 +53,24 @@
   --nav-h: 92px;
   --container: 1120px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ===== Qor (qishki bezak) ===== */
+.snow { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 90; pointer-events: none; display: none; }
+.snow.on { display: block; }
+.snow-toggle {
+  position: relative; width: 44px; height: 44px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; border: 1px solid transparent; color: var(--text-muted); cursor: pointer;
+  transition: background-color .2s, color .2s, transform .5s var(--ease);
+}
+.snow-toggle[hidden] { display: none; }
+.snow-toggle[aria-pressed="true"] { color: var(--accent); }
+.snow-toggle:hover, .snow-toggle:focus-visible { background: var(--accent-soft); color: var(--accent); transform: rotate(60deg); }
+.snow-toggle .icon { width: 20px; height: 20px; }
+.snow-toggle[aria-pressed="false"]::after {
+  content: ''; position: absolute; width: 22px; height: 2px; border-radius: 2px; background: currentColor;
+  transform: rotate(-45deg);
 }
 
 /* ===== Asos ===== */

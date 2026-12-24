@@ -25,6 +25,75 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
+  // Qor: yengil canvas animatsiya (qishki bezak). Kam harakat rejimida ishlamaydi.
+  const snowCanvas = document.getElementById('snow');
+  const snowToggle = document.getElementById('snow-toggle');
+  if (snowCanvas && snowToggle && !reduceMotion && snowCanvas.getContext) {
+    const ctx = snowCanvas.getContext('2d');
+    let flakes = [], w = 0, h = 0, dpr = 1, raf = 0, last = 0, color = '255,255,255', enabled = true;
+    try { enabled = localStorage.getItem('snow') !== 'off'; } catch (e) { /* default: yoqilgan */ }
+
+    const readColor = () => { color = getComputedStyle(root).getPropertyValue('--snow').trim() || '255,255,255'; };
+    const make = (initial) => {
+      const depth = Math.random();            // 0 — uzoq, 1 — yaqin
+      return {
+        x: Math.random() * w,
+        y: initial ? Math.random() * h : -10 - Math.random() * 40,
+        r: 0.9 + depth * 2.6,
+        vy: 22 + depth * 46,                  // px/s
+        sway: 8 + Math.random() * 22,
+        phase: Math.random() * Math.PI * 2,
+        freq: 0.4 + Math.random() * 0.7,
+        a: 0.35 + depth * 0.5,
+      };
+    };
+    const resize = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth; h = window.innerHeight;
+      snowCanvas.width = Math.round(w * dpr); snowCanvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const target = Math.max(24, Math.min(110, Math.round(w * h / 14000)));
+      while (flakes.length < target) flakes.push(make(true));
+      flakes.length = target;
+    };
+    const frame = (now) => {
+      raf = requestAnimationFrame(frame);
+      const dt = Math.min((now - last) / 1000, 0.05); last = now;
+      ctx.clearRect(0, 0, w, h);
+      const t = now / 1000;
+      for (let i = 0; i < flakes.length; i++) {
+        const f = flakes[i];
+        f.y += f.vy * dt;
+        const x = f.x + Math.sin(t * f.freq + f.phase) * f.sway;
+        if (f.y > h + 10) { flakes[i] = make(false); continue; }
+        const g = ctx.createRadialGradient(x, f.y, 0, x, f.y, f.r);
+        g.addColorStop(0, 'rgba(' + color + ',' + f.a + ')');
+        g.addColorStop(1, 'rgba(' + color + ',0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(x, f.y, f.r, 0, 6.2832); ctx.fill();
+      }
+    };
+    const start = () => { if (!raf && enabled && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+    const stop = () => { cancelAnimationFrame(raf); raf = 0; };
+    const apply = () => {
+      snowCanvas.classList.toggle('on', enabled);
+      snowToggle.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+      const label = enabled ? snowToggle.dataset.labelOff : snowToggle.dataset.labelOn;
+      snowToggle.setAttribute('aria-label', label); snowToggle.setAttribute('title', label);
+      if (enabled) { resize(); start(); } else { stop(); ctx.clearRect(0, 0, w, h); }
+    };
+    snowToggle.hidden = false;
+    readColor(); resize(); apply();
+    snowToggle.addEventListener('click', () => {
+      enabled = !enabled;
+      try { localStorage.setItem('snow', enabled ? 'on' : 'off'); } catch (e) { /* ixtiyoriy */ }
+      apply();
+    });
+    window.addEventListener('resize', () => { if (enabled) resize(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else start(); });
+    new MutationObserver(readColor).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  }
+
   // Mobil menyu
   const navToggle = document.getElementById('nav-toggle');
   const navLinks = document.getElementById('nav-links');
