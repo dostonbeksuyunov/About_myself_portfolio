@@ -25,73 +25,89 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  // Qor: yengil canvas animatsiya (qishki bezak). Kam harakat rejimida ishlamaydi.
+  // Qor: oq qor parchalari (canvas). Kam harakat rejimida ishlamaydi.
   const snowCanvas = document.getElementById('snow');
-  const snowToggle = document.getElementById('snow-toggle');
-  if (snowCanvas && snowToggle && !reduceMotion && snowCanvas.getContext) {
+  if (snowCanvas && !reduceMotion && snowCanvas.getContext) {
     const ctx = snowCanvas.getContext('2d');
-    let flakes = [], w = 0, h = 0, dpr = 1, raf = 0, last = 0, color = '255,255,255', enabled = true;
-    try { enabled = localStorage.getItem('snow') !== 'off'; } catch (e) { /* default: yoqilgan */ }
+    const SPR = 96;                            // sprite o'lchami (px)
+    let flakes = [], sprite = null, w = 0, h = 0, dpr = 1, raf = 0, last = 0;
 
-    const readColor = () => { color = getComputedStyle(root).getPropertyValue('--snow').trim() || '255,255,255'; };
+    // Olti shoxli qor parchasi: bir marta chizib, keyin nusxalanadi
+    const buildSprite = () => {
+      const c = document.createElement('canvas');
+      c.width = c.height = SPR;
+      const g = c.getContext('2d');
+      const shadow = getComputedStyle(root).getPropertyValue('--snow-shadow').trim() || 'rgba(120,160,255,.5)';
+      g.translate(SPR / 2, SPR / 2);
+      g.strokeStyle = '#fff'; g.lineCap = 'round'; g.lineWidth = 5;
+      g.shadowColor = shadow; g.shadowBlur = 5;
+      for (let i = 0; i < 6; i++) {
+        g.save(); g.rotate(i * Math.PI / 3);
+        g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -36);
+        g.moveTo(0, -14); g.lineTo(-11, -25);
+        g.moveTo(0, -14); g.lineTo(11, -25);
+        g.moveTo(0, -26); g.lineTo(-7, -33);
+        g.moveTo(0, -26); g.lineTo(7, -33);
+        g.stroke(); g.restore();
+      }
+      sprite = c;
+    };
     const make = (initial) => {
-      const depth = Math.random();            // 0 — uzoq, 1 — yaqin
+      const depth = Math.random();             // 0 — uzoq, 1 — yaqin
+      const star = Math.random() < 0.6;
       return {
+        star,
         x: Math.random() * w,
-        y: initial ? Math.random() * h : -10 - Math.random() * 40,
-        r: 0.9 + depth * 2.6,
-        vy: 22 + depth * 46,                  // px/s
-        sway: 8 + Math.random() * 22,
-        phase: Math.random() * Math.PI * 2,
-        freq: 0.4 + Math.random() * 0.7,
-        a: 0.35 + depth * 0.5,
+        y: initial ? Math.random() * h : -30 - Math.random() * 60,
+        r: star ? 6 + depth * 10 : 1.8 + depth * 2.6,   // yulduzcha yarim kengligi / nuqta radiusi
+        vy: 26 + depth * 48,
+        sway: 10 + Math.random() * 24,
+        phase: Math.random() * 6.2832,
+        freq: 0.35 + Math.random() * 0.6,
+        rot: Math.random() * 6.2832,
+        spin: (Math.random() - 0.5) * 0.9,
+        a: 0.6 + depth * 0.4,
       };
     };
     const resize = () => {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       w = window.innerWidth; h = window.innerHeight;
       snowCanvas.width = Math.round(w * dpr); snowCanvas.height = Math.round(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const target = Math.max(24, Math.min(110, Math.round(w * h / 14000)));
+      const target = Math.max(28, Math.min(90, Math.round(w * h / 15000)));
       while (flakes.length < target) flakes.push(make(true));
       flakes.length = target;
     };
     const frame = (now) => {
       raf = requestAnimationFrame(frame);
       const dt = Math.min((now - last) / 1000, 0.05); last = now;
-      ctx.clearRect(0, 0, w, h);
       const t = now / 1000;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
       for (let i = 0; i < flakes.length; i++) {
         const f = flakes[i];
-        f.y += f.vy * dt;
+        f.y += f.vy * dt; f.rot += f.spin * dt;
+        if (f.y > h + 30) { flakes[i] = make(false); continue; }
         const x = f.x + Math.sin(t * f.freq + f.phase) * f.sway;
-        if (f.y > h + 10) { flakes[i] = make(false); continue; }
-        const g = ctx.createRadialGradient(x, f.y, 0, x, f.y, f.r);
-        g.addColorStop(0, 'rgba(' + color + ',' + f.a + ')');
-        g.addColorStop(1, 'rgba(' + color + ',0)');
-        ctx.fillStyle = g;
-        ctx.beginPath(); ctx.arc(x, f.y, f.r, 0, 6.2832); ctx.fill();
+        ctx.globalAlpha = f.a;
+        if (f.star) {
+          ctx.save(); ctx.translate(x, f.y); ctx.rotate(f.rot);
+          ctx.drawImage(sprite, -f.r, -f.r, f.r * 2, f.r * 2);
+          ctx.restore();
+        } else {
+          ctx.shadowColor = 'rgba(70,100,170,.45)'; ctx.shadowBlur = 3;
+          ctx.fillStyle = '#fff';
+          ctx.beginPath(); ctx.arc(x, f.y, f.r, 0, 6.2832); ctx.fill();
+          ctx.shadowBlur = 0;
+        }
       }
+      ctx.globalAlpha = 1;
     };
-    const start = () => { if (!raf && enabled && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+    const start = () => { if (!raf && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } };
     const stop = () => { cancelAnimationFrame(raf); raf = 0; };
-    const apply = () => {
-      snowCanvas.classList.toggle('on', enabled);
-      snowToggle.setAttribute('aria-pressed', enabled ? 'true' : 'false');
-      const label = enabled ? snowToggle.dataset.labelOff : snowToggle.dataset.labelOn;
-      snowToggle.setAttribute('aria-label', label); snowToggle.setAttribute('title', label);
-      if (enabled) { resize(); start(); } else { stop(); ctx.clearRect(0, 0, w, h); }
-    };
-    snowToggle.hidden = false;
-    readColor(); resize(); apply();
-    snowToggle.addEventListener('click', () => {
-      enabled = !enabled;
-      try { localStorage.setItem('snow', enabled ? 'on' : 'off'); } catch (e) { /* ixtiyoriy */ }
-      apply();
-    });
-    window.addEventListener('resize', () => { if (enabled) resize(); });
+    buildSprite(); resize(); start();
+    window.addEventListener('resize', resize);
     document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else start(); });
-    new MutationObserver(readColor).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+    new MutationObserver(buildSprite).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   }
 
   // Mobil menyu

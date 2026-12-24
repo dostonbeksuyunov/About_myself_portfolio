@@ -192,8 +192,6 @@ _STRINGS = {
     'hire_personal': ('Shaxsiy Telegram', 'Личный Telegram', 'Personal Telegram'),
     'hire_group': ('Guruh', 'Группа', 'Group'),
     'theme_to_dark': ('Tungi rejim', 'Ночной режим', 'Dark mode'),
-    'snow_off': ('Qorni oʻchirish', 'Выключить снег', 'Turn snow off'),
-    'snow_on': ('Qorni yoqish', 'Включить снег', 'Turn snow on'),
     'theme_to_light': ('Kunduzgi rejim', 'Дневной режим', 'Light mode'),
     'scroll_label': ('PASTGA', 'ВНИЗ', 'SCROLL'),
     'skip_link': (
