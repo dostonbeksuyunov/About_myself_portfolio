@@ -56,7 +56,7 @@
 }
 
 /* ===== Qor (qishki bezak) ===== */
-.snow { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 90; pointer-events: none; }
+.snow { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
 
 /* ===== Asos ===== */
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -195,7 +195,7 @@ h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; letter-spacing
 
 /* ===== Bo'limlar ===== */
 .section { padding: 96px 0; border-top: 1px solid var(--border); }
-.section-alt { background: var(--surface); }
+.section-alt { background: color-mix(in srgb, var(--surface) 45%, transparent); }
 .route {
   display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
   font-family: var(--font-body); font-size: 12.5px; font-weight: 600; color: var(--accent);
@@ -396,7 +396,7 @@ h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; letter-spacing
 .about-links-row { display: flex; flex-wrap: wrap; gap: 12px; }
 
 /* ===== Footer (4 ustun) ===== */
-.footer { padding: 72px 0 32px; border-top: 1px solid var(--border); background: var(--surface); }
+.footer { padding: 72px 0 32px; border-top: 1px solid var(--border); background: color-mix(in srgb, var(--surface) 45%, transparent); }
 .footer-grid { display: grid; grid-template-columns: 1.1fr .8fr 1.5fr 1.2fr; gap: 40px; }
 .footer-logo { font-family: var(--font-display); font-weight: 800; font-size: 22px; margin-bottom: 12px; }
 .footer-about { color: var(--text-muted); font-size: 15px; max-width: 320px; }

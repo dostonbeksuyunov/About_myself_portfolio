@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded', function () {
         star,
         x: Math.random() * w,
         y: initial ? Math.random() * h : -30 - Math.random() * 60,
-        r: star ? 6 + depth * 10 : 1.8 + depth * 2.6,   // yulduzcha yarim kengligi / nuqta radiusi
+        r: star ? 4 + depth * 6 : 1.2 + depth * 1.8,   // yulduzcha yarim kengligi / nuqta radiusi
         vy: 26 + depth * 48,
         sway: 10 + Math.random() * 24,
         phase: Math.random() * 6.2832,
