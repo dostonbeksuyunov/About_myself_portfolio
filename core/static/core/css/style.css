@@ -156,11 +156,16 @@ h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; letter-spacing
 
 .lang-switch { display: flex; gap: 4px; font-size: 13px; font-weight: 600; letter-spacing: .4px; }
 .lang-switch a {
-  min-width: 32px; min-height: 30px; padding: 0 4px; display: inline-flex; align-items: center; justify-content: center;
-  color: var(--text-muted); border-bottom: 2px solid transparent; border-radius: 0; transition: color .2s, border-color .2s;
+  position: relative; min-width: 32px; padding: 5px 4px; line-height: inherit; display: inline-flex; align-items: center; justify-content: center;
+  color: var(--text-muted); transition: color .2s;
+}
+.lang-switch a::after {
+  content: ''; position: absolute; left: 4px; right: 4px; bottom: -1px; height: 2px; background: var(--accent);
+  transform: scaleX(0); transform-origin: left; transition: transform .4s var(--ease);
 }
 .lang-switch a:hover { color: var(--text); }
-.lang-switch a.active { color: var(--text); border-bottom-color: var(--accent); }
+.lang-switch a.active { color: var(--text); }
+.lang-switch a.active::after { transform: scaleX(1); }
 
 .theme-toggle {
   position: relative; width: 44px; height: 44px; border-radius: 50%;
