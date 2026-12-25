@@ -2,6 +2,12 @@
 :root,
 :root[data-theme="light"] {
   --snow-shadow: rgba(52, 84, 160, 0.65);
+  --plow-body: #e8590c;
+  --plow-cab: #f08c00;
+  --plow-blade: #495057;
+  --plow-dark: #1f2430;
+  --plow-glass: #cfe3ff;
+  --plow-beacon: #ffd43b;
   --bg: #fafaf7;
   --bg-elev: #ffffff;
   --surface: #f2f2ec;
@@ -41,6 +47,12 @@
   --mute-fg: #a6b1c6;
   --img-filter: brightness(0.92);
   --snow-shadow: rgba(140, 180, 255, 0.55);
+  --plow-body: #ff7a2f;
+  --plow-cab: #ffa94d;
+  --plow-blade: #adb5bd;
+  --plow-dark: #0b0f17;
+  --plow-glass: #9ec1ff;
+  --plow-beacon: #ffe066;
   color-scheme: dark;
 }
 
